@@ -1,5 +1,5 @@
 // Catalog entries: levels and swing tools drawn on the price pane (previous-period levels, swings).
-import { define, flt, int, select, line, dots, ZONES } from './catalog-kit';
+import { define, bool, flt, int, select, line, dots, zone, ZONES } from './catalog-kit';
 import type { IndicatorSpec } from './catalog-kit';
 import { pivotPoints, PIVOT_KINDS } from './pivot-points';
 import { cpr } from './cpr';
@@ -8,6 +8,7 @@ import { weeksHighLow } from './weeks-high-low';
 import { openingRange } from './opening-range';
 import { pivotHighLow } from './pivot-high-low';
 import { zigzag } from './zigzag';
+import { orderBlocks, visibleOrderBlocks } from './order-blocks';
 
 const PERIODS = ['auto', 'day', 'week', 'month', 'year'];
 const levelInputs = () => [select('period', 'Previous period', 'auto', PERIODS), select('zone', 'Day in zone', 'UTC', ZONES)];
@@ -53,5 +54,18 @@ export const OTHER: IndicatorSpec[] = [
     id: 'zigzag', name: 'ZigZag', shortName: 'ZigZag', category: 'other', overlay: true,
     inputs: [flt('deviation', 'Minimum move %', 5, 0.1, 50, 0.1), int('legs', 'Bars each side', 10, 1, 500)], outputs: [line('value', 'ZigZag')],
     run: (rows, v) => ({ value: zigzag(rows, { deviation: v.deviation, legs: v.legs }) }),
+  }),
+  define({
+    id: 'order-blocks', name: 'Order Blocks', shortName: 'OB', category: 'other', overlay: true,
+    inputs: [
+      int('swing', 'Swing length', 5, 1, 50), flt('strength', 'Minimum move (ATR)', 1, 0, 10, 0.25), int('count', 'Blocks a side', 3, 1, 20),
+      bool('body', 'Zone from the candle body', false), bool('wickBreak', 'A wick breaks a block', false), bool('broken', 'Show broken blocks', false),
+    ],
+    outputs: [zone('bull', 'Bullish block', 'up'), zone('bear', 'Bearish block', 'down')],
+    run: (rows, v) => orderBlocks(rows, v),
+    boxes: (rows, v) => visibleOrderBlocks(orderBlocks(rows, v).blocks, v.count, v.broken).map(b => ({
+      output: b.side, from: b.index, to: b.end, top: b.top, bottom: b.bottom, faded: b.state === 'broken',
+      text: `${b.side === 'bull' ? 'Bull' : 'Bear'} OB${b.state === 'fresh' ? '' : ` · ${b.state}`}`,
+    })),
   }),
 ];

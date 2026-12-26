@@ -27,7 +27,7 @@ Every document in this package, one line each. New here? Start with [Getting sta
 | Document | What is in it |
 |---|---|
 | [API reference](guide/api-reference.md) | Every export with its signature, a sentence and a small example |
-| [Indicator catalogue](guide/indicator-catalogue.md) | All 85 indicators with category, inputs, defaults and outputs (the site adds a filter and a live preview) |
+| [Indicator catalogue](guide/indicator-catalogue.md) | All 86 indicators with category, inputs, defaults and outputs (the site adds a filter and a live preview) |
 | [How it compares](guide/how-it-compares.md) | Chartist Lite next to two other open-source chart libraries, using only figures each publishes, with sources |
 | [Performance](PERFORMANCE.md) | Frame cost of every gesture against 120 Hz and 144 Hz, the machine, what was not measured |
 | [EMBEDDING.md](EMBEDDING.md) | A pointer to the one embedding guide, kept for old links |

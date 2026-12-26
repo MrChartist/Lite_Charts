@@ -59,6 +59,7 @@ Single series are `IndicatorPoint[]`, the rest objects of them. `{ source }` mea
 | VWAP | `vwapBands(rows, { anchor = 'day', zone, source, multipliers = [1, 2, 3] }?)`, `anchoredVwap(rows, { from, source, multipliers }?)` | `{ vwap, upper1, lower1, upper2, lower2, upper3, lower3 }` |
 | Previous period | `pivotPoints(rows, { kind = 'classic', period = 'auto', zone }?)` (classic, fibonacci, woodie, camarilla), `cpr(rows, { period, zone }?)`, `previousHighLow(rows, { period, zone }?)`, `weeksHighLow(rows, { weeks = 52 }?)`, `openingRange(rows, { minutes = 15, open = 555, zone }?)` | `{ pp, r1..r4, s1..s4 }`, `{ top, pivot, bottom }`, `{ high, low, close }`, `{ high, low }` |
 | Swings | `pivotHighLow(rows, { left = 10, right = 10 }?)` (markers), `zigzag(rows, { deviation = 5, legs = 10 }?)` (line) | `{ high, low }`, `IndicatorPoint[]` |
+| Order blocks | `orderBlocks(rows, { swing = 5, strength = 1, count = 3, body = false, wickBreak = false }?)` (the last opposite candle before a close beyond a swing; never repaints), `visibleOrderBlocks(blocks, count, broken)` | `{ bull, bear, blocks }` |
 | Momentum | `cci(rows, 14)`, `williamsR(rows, 14)`, `roc(rows, 14)`, `momentum(rows, 10)`, `cmo(rows, 14)`, `dpo(rows, 20)`, `trix(rows, 18)`, `aroonOscillator(rows, 14)`, `balanceOfPower(rows, 14)`, `awesomeOscillator(rows)`, `elliottWaveOscillator(rows)`, `ultimateOscillator(rows)`, `coppock(rows)`, `connorsRsi(rows)` | `IndicatorPoint[]` |
 | | `stochRsi`, `tsi`, `ppo`, `kst`, `fisher`, `rvi`, `smi`, `elderRay`, `aroon`, `vortex`, `adx`, `kdj`, `squeeze` | objects: `{ k, d }`, `{ tsi, signal }`, `{ ppo, signal, histogram }`, `{ kst, signal }`, `{ fisher, trigger }`, `{ rvi, signal }`, `{ smi, signal }`, `{ bull, bear }`, `{ up, down }`, `{ plus, minus }`, `{ adx, plusDI, minusDI }`, `{ k, d, j }`, `{ momentum, on, off }` |
 | Volatility | `bollingerBandwidth`, `percentB`, `standardDeviation`, `choppiness`, `massIndex`, `historicalVolatility`, `ulcerIndex`, `adr`, `adrPercent` | `IndicatorPoint[]` |
@@ -77,9 +78,9 @@ legendLabel(rsi, { period: 14 });                   // 'RSI 14'
 rsi.compute(rows, { period: 9 });                   // { value: [{ time, value? }, ...] }, one row per input row
 ```
 
-`INDICATORS` lists every indicator (85) by category (`trend`, `momentum`, `volatility`, `volume`, `other`). Each spec declares
+`INDICATORS` lists every indicator (86) by category (`trend`, `momentum`, `volatility`, `volume`, `other`). Each spec declares
 its `inputs` (`int` / `float` with `min`, `max`, `step`; `select` and `source` with `options`; `bool`) and `outputs` (`line`,
-`histogram`, `band-upper` / `band-lower` in pairs, `markers`, each with a `tone`). `compute(rows, params)` clamps every param to
+`histogram`, `band-upper` / `band-lower` in pairs, `markers`, `zone`, each with a `tone`; a spec with `zone` outputs has `zones(rows, params)` for its boxes). `compute(rows, params)` clamps every param to
 its declaration (a missing, non-numeric or out-of-range value becomes the default or the nearest bound) and never throws: any
 failure gives rows with `{ time }` only. Importing the catalog pulls every indicator in; import a function from the entry (or
 its own file) to keep a bundle small.

@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Order blocks (`orderBlocks`, and `order-blocks` in the catalogue): the last opposite candle before a close beyond a
+  swing high or low, with a minimum move in average true ranges. Blocks are fresh, tested or broken and never repaint.
+- Zones: a `'zone'` indicator output drawn by the widget as shaded boxes, and `createZones(series, zones)` in the extras.
+- Widget: `mainSeries()` for markers and price lines of your own, and `setData(rows, { keepView: true })`. Undoing an
+  interval change with a feed loads that interval's bars again (the key changed back, the bars did not).
+
 - The terminal build loads the extras on first use: the bell, the axis "+", a saved workspace with alerts for the symbol
   shown, a tooltip mode, the watermark, session breaks or Replay fetch `chartist-lite-extras.iife.min.js` from the
   terminal file's own folder, once for every widget on the page (`data-extras="url"` or `"off"` on the script tag,

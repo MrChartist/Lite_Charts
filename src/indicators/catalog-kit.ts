@@ -27,13 +27,26 @@ export interface IndicatorInput {
  * 'muted' a quiet neutral (bands, guides), a number picks further accents (1 is the second accent, 2 the third...).
  * A 'histogram' is drawn as bars: tone 'line' (the default) colours each bar by its sign ('up' at or above zero, 'down'
  * below), any other tone is one colour. 'band-upper' and 'band-lower' are the two edges of one band, paired in list order
- * (the first upper with the first lower, and so on); 'markers' are isolated values drawn as dots, not joined.
+ * (the first upper with the first lower, and so on); 'markers' are isolated values drawn as dots, not joined. 'zone' outputs
+ * are shaded boxes: the spec's `zones(rows, params)` gives them, and the rows of `compute` hold the figure for the legend.
  */
 export interface IndicatorOutput {
   key: string;
   label: string;
-  kind: 'line' | 'histogram' | 'band-upper' | 'band-lower' | 'markers';
+  kind: 'line' | 'histogram' | 'band-upper' | 'band-lower' | 'markers' | 'zone';
   tone?: 'line' | 'up' | 'down' | 'muted' | number;
+}
+
+/** One box of a 'zone' output, between two prices; `from` and `to` are rows, `to` null while it runs on. */
+export interface IndicatorZone {
+  output: string;
+  from: number;
+  to: number | null;
+  top: number;
+  bottom: number;
+  text?: string;
+  /** Used up: drawn fainter. */
+  faded?: boolean;
 }
 
 export type IndicatorResult = Record<string, { time: Time; value?: number }[]>;
@@ -50,15 +63,18 @@ export interface IndicatorSpec {
   /** Horizontal reference lines for an oscillator pane (e.g. 30 and 70 for RSI). */
   guides?: number[];
   compute(rows: readonly IndicatorRow[], params?: IndicatorParams): IndicatorResult;
+  /** The boxes of the 'zone' outputs. Never throws. */
+  zones?(rows: readonly IndicatorRow[], params?: IndicatorParams): IndicatorZone[];
 }
 
 /** The values `run` reads: every input present, clamped, of the declared type. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Resolved = Record<string, any>;
 
-interface Def extends Omit<IndicatorSpec, 'compute'> {
+interface Def extends Omit<IndicatorSpec, 'compute' | 'zones'> {
   /** An object of output arrays by key (an indicator's own result object is fine). */
   run(rows: readonly IndicatorRow[], v: Resolved): object;
+  boxes?(rows: readonly IndicatorRow[], v: Resolved): IndicatorZone[];
 }
 
 export const SOURCES = ['close', 'open', 'high', 'low', 'hl2', 'hlc3', 'ohlc4'];
@@ -108,7 +124,7 @@ export function legendLabel(spec: Pick<IndicatorSpec, 'shortName' | 'inputs'>, p
 const blank = (rows: readonly IndicatorRow[]): IndicatorPoint[] => rows.map(r => ({ time: r ? r.time : (undefined as unknown as Time) }));
 
 export function define(d: Def): IndicatorSpec {
-  const { run, ...rest } = d;
+  const { run, boxes, ...rest } = d;
   const spec: IndicatorSpec = {
     ...rest,
     compute(rows, params) {
@@ -127,6 +143,11 @@ export function define(d: Def): IndicatorSpec {
       return out;
     },
   };
+  if (boxes) {
+    spec.zones = (rows, params) => {
+      try { return boxes(Array.isArray(rows) ? rows : [], resolveParams(spec, params)); } catch { return []; }
+    };
+  }
   return spec;
 }
 
@@ -142,3 +163,4 @@ export const hist = (key: string, label: string, tone: IndicatorOutput['tone'] =
 export const upper = (key: string, label: string): IndicatorOutput => ({ key, label, kind: 'band-upper', tone: 'muted' });
 export const lower = (key: string, label: string): IndicatorOutput => ({ key, label, kind: 'band-lower', tone: 'muted' });
 export const dots = (key: string, label: string, tone: IndicatorOutput['tone'] = 'line'): IndicatorOutput => ({ key, label, kind: 'markers', tone });
+export const zone = (key: string, label: string, tone: IndicatorOutput['tone']): IndicatorOutput => ({ key, label, kind: 'zone', tone });

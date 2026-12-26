@@ -33,6 +33,9 @@ export type {
   VerticalLineHandle, VerticalLineOptions,
 } from './bands';
 
+export { createZones } from '../zones';
+export type { PriceZone, ZonesHandle } from '../zones';
+
 export { StackedAreaSeries, HeatmapSeries, RoundedCandlesSeries, WhiskerBoxSeries, seriesPalette } from './series';
 export type {
   StackedAreaData, StackedAreaOptions, HeatmapData, HeatmapOptions, RoundedCandlesOptions, WhiskerBoxData, WhiskerBoxOptions,

@@ -155,10 +155,13 @@ export type { HeikinAshiBar } from './heikin-ashi';
 export { aggregate } from './aggregate';
 export type { AggregateBy, AggregatedBar } from './aggregate';
 
+export { orderBlocks, visibleOrderBlocks } from './order-blocks';
+export type { OrderBlock, OrderBlocksOptions, OrderBlocksResult } from './order-blocks';
+
 export { createIndicator } from './create-indicator';
 export type { Indicator, MacdPoint, PeriodOptions } from './create-indicator';
 
 export { INDICATORS, getIndicator, legendLabel, resolveParams } from './catalog';
 export type {
-  IndicatorCategory, IndicatorInput, IndicatorOutput, IndicatorParams, IndicatorResult, IndicatorSpec, InputValue,
+  IndicatorCategory, IndicatorInput, IndicatorOutput, IndicatorParams, IndicatorResult, IndicatorSpec, IndicatorZone, InputValue,
 } from './catalog';
