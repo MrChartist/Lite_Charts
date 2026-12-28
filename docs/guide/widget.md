@@ -156,7 +156,7 @@ None of these clash with the chart's own keys (arrows, plus and minus, Home, End
 
 **Events.** `widget.on(event, fn)` returns a function that removes the handler. Events: `'ready'`, `'symbol'`, `'interval'`, `'chartType'`, `'indicators'`, `'theme'`, `'status'` (`{ status, provider, demo }`), `'alert'` (`{ id, symbol, price, direction, value, time }`, once per alert that fires, to notify the user), `'error'` and `'change'` (any change to the workspace, alerts included).
 
-**Methods.** `setSymbol`, `setInterval`, `setChartType`, `addIndicator(id, params?, state?)` (returns a handle with `setParams`, `setVisible`, `setPlacement`, `setOutputStyle`, `remove`), `removeIndicator`, `indicators()`, `setTheme`, `setRange('1Y')`, `setData(rows)`, `save()`, `load(json)`, `alerts()`, `addAlert(price)`, `removeAlert(id)`, `clearAlerts()`, `screenshot(download?)` and `destroy()`, which leaves no node or listener behind. `widget.chart` is the chart inside, with the whole chart API.
+**Methods.** `setSymbol`, `setInterval`, `setChartType`, `addIndicator(id, params?, state?)` (returns a handle with `setParams`, `setVisible`, `setPlacement`, `setOutputStyle`, `remove`), `removeIndicator`, `indicators()`, `setTheme`, `setRange('1Y')`, `setData(rows, { keepView? })`, `mainSeries()`, `save()`, `load(json)`, `alerts()`, `addAlert(price)`, `removeAlert(id)`, `clearAlerts()`, `screenshot(download?)` and `destroy()`, which leaves no node or listener behind. `widget.chart` is the chart inside, with the whole chart API.
 
 ## With no code: the tags
 

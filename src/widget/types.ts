@@ -1,6 +1,6 @@
 // Public types of the widget entry. Types only (no runtime), so the pure modules and tests can share them.
 
-import type { ChartApi } from '../api';
+import type { AnySeriesDefinition, ChartApi, SeriesApi } from '../api';
 import type { IndicatorSpec } from '../indicators/catalog';
 import type { ToolDefinition } from '../drawings/contract';
 import type { WidgetStrings } from './strings';
@@ -154,6 +154,8 @@ export interface WorkspaceAlerts { version: 1; bySymbol: Record<string, WidgetAl
 export interface Widget {
   readonly chart: ChartApi;
   readonly element: HTMLElement;
+  /** The price series drawn now, for markers and price lines of your own. A chart type change can replace it: compare on 'change'. */
+  mainSeries(): SeriesApi<AnySeriesDefinition> | null;
   setSymbol(symbol: string | SymbolInfo): Promise<void>;
   setInterval(interval: string): Promise<void>;
   setChartType(id: string): void;
@@ -162,7 +164,8 @@ export interface Widget {
   indicators(): IndicatorHandle[];
   setTheme(theme: 'light' | 'dark' | 'auto'): void;
   setRange(span: string): Promise<void>;
-  setData(rows: readonly WidgetRowInput[]): void;
+  /** Replace the rows. `keepView` leaves the reader's zoom and position alone (rows of the same chart, corrected). */
+  setData(rows: readonly WidgetRowInput[], options?: { keepView?: boolean }): void;
   save(): WorkspaceJSON;
   load(json: WorkspaceJSON | string): Promise<void>;
   on(event: WidgetEvent, fn: (detail: unknown) => void): () => void;

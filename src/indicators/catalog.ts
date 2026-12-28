@@ -11,7 +11,7 @@ import { OTHER } from './catalog-other';
 import type { IndicatorSpec } from './catalog-kit';
 
 export type {
-  IndicatorCategory, IndicatorInput, IndicatorOutput, IndicatorParams, IndicatorResult, IndicatorSpec, InputValue,
+  IndicatorCategory, IndicatorInput, IndicatorOutput, IndicatorParams, IndicatorResult, IndicatorSpec, IndicatorZone, InputValue,
 } from './catalog-kit';
 export { legendLabel, resolveParams } from './catalog-kit';
 

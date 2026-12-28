@@ -15,6 +15,7 @@ import { daysFromCivil, isValidTimeZone, localTimeZone, zoneDayNumber, zoneOffse
 import { INDICATORS, legendLabel, type IndicatorSpec } from '../indicators/catalog';
 import type { ChartPrimitive, PrimitiveDrawScope } from '../plugins/primitive';
 import { createPriceLine } from '../plugins/price-line';
+import { zonesPrimitive, type PriceZone } from '../plugins/zones';
 import { HistogramSeries } from '../series/histogram';
 import { LineSeries } from '../series/line';
 import { chartTypeIcon, chartTypeList, resolveChartType, type TransformsLike } from './chart-types';
@@ -125,6 +126,7 @@ interface Ind {
   /** Outputs whose colour the user picked (a sign-coloured histogram then takes that one colour). */
   custom: Set<string>;
   empty: boolean;
+  zones: PriceZone[];
   last: Record<string, { time: unknown; value?: number }[]>;
   handle: IndicatorHandle;
   row: HTMLElement | null;
@@ -132,6 +134,9 @@ interface Ind {
 }
 
 let seq = 0;
+
+/** Boxes are drawn on the bars, so an indicator made of them has no pane of its own. */
+const hasZones = (spec: IndicatorSpec): boolean => spec.outputs.some(o => o.kind === 'zone');
 
 type Container = HTMLElement | string;
 export function createWidget(container: Container, options: WidgetOptions = {}): Widget {
@@ -311,7 +316,7 @@ export function createWidget(container: Container, options: WidgetOptions = {}):
   function syncVolume(): void {
     // A transform (bricks, lines) has its own times: its rows carry their summed volume, or no volume is shown.
     const src = (mainKind === 'series' ? rows : mainData) as readonly { time: unknown; volume?: unknown }[];
-    const want = settings.volume && src.some(b => typeof b.volume === 'number');
+    const want = settings.volume && rows.some(b => typeof b.volume === 'number') && src.some(b => typeof b.volume === 'number');
     if (want && !volume) {
       volume = chart.addSeries(HistogramSeries, { priceScaleId: 'volume', lastValueVisible: false, priceLineVisible: false, priceFormat: { precision: 0, minMove: 1 } } as never, 0);
       chart.priceScale('volume').applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
@@ -439,6 +444,7 @@ export function createWidget(container: Container, options: WidgetOptions = {}):
     const own = ind.placement === 'pane';
     const scaleId = !own && !ind.spec.overlay ? `ind-${ind.uid}` : 'right';
     for (const o of ind.spec.outputs) {
+      if (o.kind === 'zone') continue;
       const st = ind.styles[o.key];
       const common = { priceScaleId: scaleId, priceLineVisible: false, lastValueVisible: o.kind === 'line' && st.visible && ind.visible && own, visible: st.visible && ind.visible, title: '' };
       const s = o.kind === 'histogram'
@@ -454,6 +460,7 @@ export function createWidget(container: Container, options: WidgetOptions = {}):
     // Upper and lower band edges pair up in list order; each pair gets a shaded fill (on the price pane).
     const ups = ind.spec.outputs.filter(o => o.kind === 'band-upper'), los = ind.spec.outputs.filter(o => o.kind === 'band-lower');
     if (main && !own) for (let k = 0; k < Math.min(ups.length, los.length); k++) { const b = bandPrimitive(ind, ups[k].key, los[k].key); ind.bands.push(b); main.attachPrimitive(b); }
+    if (main && hasZones(ind.spec)) { const z = zonesPrimitive(() => ind.zones); ind.bands.push(z); main.attachPrimitive(z); }
     computeIndicator(ind);
   }
 
@@ -462,7 +469,13 @@ export function createWidget(container: Container, options: WidgetOptions = {}):
     const src = indRows();
     try { res = ind.spec.compute(src as never, ind.params) as never; } catch { res = {}; }
     ind.last = res;
-    ind.empty = src.length > 0 && ind.spec.outputs.every(o => !(res[o.key] ?? []).some(p => typeof p.value === 'number' && Number.isFinite(p.value)));
+    // No zone standing is an answer, not missing data.
+    ind.empty = src.length > 0 && !hasZones(ind.spec) && ind.spec.outputs.every(o => !(res[o.key] ?? []).some(p => typeof p.value === 'number' && Number.isFinite(p.value)));
+    ind.zones = (ind.visible ? ind.spec.zones?.(src as never, ind.params) ?? [] : []).flatMap(z => {
+      const st = ind.styles[z.output];
+      if (!st?.visible || !src[z.from]) return [];
+      return [{ from: src[z.from].time, to: z.to === null ? null : src[z.to]?.time ?? null, top: z.top, bottom: z.bottom, color: st.color, text: z.text, faded: z.faded }];
+    });
     const c = colors();
     for (const o of ind.spec.outputs) {
       const s = ind.series.get(o.key);
@@ -503,7 +516,7 @@ export function createWidget(container: Container, options: WidgetOptions = {}):
       setParams(p) { record(() => { ind.params = validateParams(ind.spec, { ...ind.params, ...p }).params; computeIndicator(ind); renderLegend(); }); emit('indicators', api.indicators()); },
       setVisible(v) { record(() => { ind.visible = !!v; buildIndicator(ind); renderLegend(); }); emit('indicators', api.indicators()); },
       visible: () => ind.visible,
-      setPlacement(pl) { if (pl !== ind.placement) { record(() => { ind.placement = pl; rebuildIndicators(); }); emit('indicators', api.indicators()); } },
+      setPlacement(pl) { if (hasZones(ind.spec)) return; if (pl !== ind.placement) { record(() => { ind.placement = pl; rebuildIndicators(); }); emit('indicators', api.indicators()); } },
       placement: () => ind.placement,
       setOutputStyle(key, st) { const cur = ind.styles[key]; if (!cur) return; if (st.color) ind.custom.add(key); record(() => { ind.styles[key] = { ...cur, ...st }; buildIndicator(ind); renderLegend(); }); emit('indicators', api.indicators()); },
       remove() { api.removeIndicator(ind.uid); },
@@ -517,7 +530,7 @@ export function createWidget(container: Container, options: WidgetOptions = {}):
     for (const o of spec.outputs) styles[o.key] = { ...base[o.key], ...(state.styles?.[o.key] ?? {}) };
     const ind: Ind = {
       uid: `i${++seq}`, spec, params: validateParams(spec, state.params ?? {}).params, visible: state.visible !== false,
-      placement: state.placement ?? (spec.overlay ? 'overlay' : 'pane'), styles, series: new Map(), guides: [], bands: [], custom: new Set(Object.keys(state.styles ?? {}).filter(k => state.styles?.[k]?.color)), last: {}, empty: false,
+      placement: hasZones(spec) ? 'overlay' : state.placement ?? (spec.overlay ? 'overlay' : 'pane'), styles, series: new Map(), guides: [], bands: [], custom: new Set(Object.keys(state.styles ?? {}).filter(k => state.styles?.[k]?.color)), last: {}, empty: false, zones: [],
       handle: null as unknown as IndicatorHandle, row: null, values: new Map(),
     };
     ind.handle = makeHandle(ind);
@@ -1160,7 +1173,7 @@ export function createWidget(container: Container, options: WidgetOptions = {}):
     }
     syncAlertsToSymbol();
     if (reload && typeof ws.drawingsHidden === 'boolean') { drawingsHidden = ws.drawingsHidden; if (tools && tools.hidden() !== drawingsHidden) tools.setHidden(drawingsHidden); }
-    if (reload && (symbolChanged || intervalChanged) && (feed || liveOpt)) await loadData();
+    if ((symbolChanged || intervalChanged) && (feed || (reload && liveOpt))) await loadData();
     else buildMain();
     rebuildIndicators();
     // A loaded workspace opens or closes the drawing bar as it was saved (undo and redo leave it alone).
@@ -1745,17 +1758,16 @@ export function createWidget(container: Container, options: WidgetOptions = {}):
       wsel.addEventListener('change', () => { st.width = Number(wsel.value) as OutputStyle['width']; });
       const vis = h(doc, 'button', 'sw', { type: 'button', role: 'switch', 'aria-checked': String(st.visible), 'aria-label': `${o.label} ${S.visible}` });
       vis.addEventListener('click', () => { st.visible = !st.visible; vis.setAttribute('aria-checked', String(st.visible)); });
-      row.append(cl, wsel, vis);
+      if (o.kind === 'zone') row.append(cl, vis); else row.append(cl, wsel, vis);
       d.body.append(row);
     }
-    d.body.append(h(doc, 'div', 'fs', {}, [S.placement]));
     const pill = h(doc, 'div', 'pill', { role: 'radiogroup', 'aria-label': S.placement });
     for (const [v, label] of [['overlay', S.overlay], ['pane', S.ownPane]] as const) {
       const b = h(doc, 'button', 'b', { type: 'button', role: 'radio', 'aria-checked': String(placement === v) }, [label]);
       b.addEventListener('click', () => { placement = v; for (const x of Array.from(pill.children)) x.setAttribute('aria-checked', String(x === b)); });
       pill.append(b);
     }
-    d.body.append(h(doc, 'div', 'fr', {}, [h(doc, 'span', 'lb', {}, [S.placement]), pill]));
+    if (!hasZones(ind.spec)) d.body.append(h(doc, 'div', 'fs', {}, [S.placement]), h(doc, 'div', 'fr', {}, [h(doc, 'span', 'lb', {}, [S.placement]), pill]));
     const reset = btn(doc, { text: S.defaults, label: S.defaults, onClick: () => { close(); record(() => { ind.params = validateParams(ind.spec, {}).params; ind.styles = defaultStyles(ind.spec, inds.indexOf(ind)); ind.placement = ind.spec.overlay ? 'overlay' : 'pane'; rebuildIndicators(); }); emit('indicators', api.indicators()); } });
     const done = btn(doc, { text: S.done, label: S.done, cls: 'on', onClick: () => {
       close();
@@ -2110,7 +2122,8 @@ export function createWidget(container: Container, options: WidgetOptions = {}):
       else chart.timeScale().setVisibleSpan(key);
       live.textContent = `${S.ranges} ${key}`;
     },
-    setData(list) { setRows(toBars(list)); },
+    setData(list, o) { setRows(toBars(list), !!o?.keepView); },
+    mainSeries: () => main,
     save: () => snapshot(),
     async load(json) {
       const ws = readWorkspace(json, catalog, snapshot());

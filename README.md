@@ -1,6 +1,6 @@
 <h1 align="center">Chartist Lite</h1>
 
-<p align="center"><strong>Financial charts that stay light.</strong> A ready-made chart product in one call, or just the canvas: 16 chart types, 85 indicators, 53 drawing tools, live crypto and exchange time zones, with no runtime dependencies.</p>
+<p align="center"><strong>Financial charts that stay light.</strong> A ready-made chart product in one call, or just the canvas: 16 chart types, 86 indicators, 53 drawing tools, live crypto and exchange time zones, with no runtime dependencies.</p>
 
 <p align="center"><a href="LICENSE"><img src="https://img.shields.io/badge/licence-Apache--2.0-0B0B0F" alt="Licence Apache-2.0"></a> <a href="https://mrchartist.github.io/Lite_Charts/"><img src="https://img.shields.io/badge/docs-live%20demo-0B0B0F" alt="Documentation and live demo"></a> <a href="https://github.com/MrChartist/Lite_Charts/issues"><img src="https://img.shields.io/github/issues/MrChartist/Lite_Charts?color=0B0B0F" alt="Open issues on GitHub"></a> <img src="https://img.shields.io/badge/dependencies-0-0B0B0F" alt="Runtime dependencies: 0"> <img src="https://img.shields.io/badge/core-33.6%20KB%20gzip-0B0B0F" alt="Core 33.6 KB gzip"> <img src="https://img.shields.io/badge/120%20Hz-worst%20p95%205.1%20ms-0B0B0F" alt="120 Hz frame budget: worst p95 5.1 ms of 8.33"> <img src="https://img.shields.io/badge/tests-555%20passing-0B0B0F" alt="555 tests passing"> <img src="https://img.shields.io/badge/types-TypeScript-0B0B0F" alt="Written in TypeScript"></p>
 
@@ -8,7 +8,7 @@
 
 <p align="center"><strong><a href="https://mrchartist.github.io/Lite_Charts/">Live demo and docs</a></strong> · <a href="#quick-start">Quick start</a> · <a href="#a-gallery">Gallery</a> · <a href="#live-bitcoin-in-one-tag">Live Bitcoin</a> · <a href="docs/guide/getting-started.md">Get started</a> · <a href="docs/README.md">All documents</a> · <a href="docs/guide/api-reference.md">API reference</a> · <a href="docs/guide/how-it-compares.md">How it compares</a></p>
 
-<p align="center"><b>85</b> indicators · <b>53</b> drawing tools · <b>16</b> chart types · <b>33.6 KB</b> gzip core · <b>0</b> dependencies · worst p95 <b>5.1 ms</b> of 8.33</p>
+<p align="center"><b>86</b> indicators · <b>53</b> drawing tools · <b>16</b> chart types · <b>33.6 KB</b> gzip core · <b>0</b> dependencies · worst p95 <b>5.1 ms</b> of 8.33</p>
 
 ## Contents
 
@@ -31,7 +31,7 @@
 
 - **A ready-made chart in one call:** `createWidget(el, options)` or `<chartist-terminal>` gives a whole workspace: symbol search, intervals, chart types, a searchable indicators dialog, compare, alerts, drawing tools, undo, screenshot, full screen, range keys and live crypto ([guide](docs/guide/widget.md)).
 - **16 chart types,** Renko, Kagi, line break, point and figure and range bars included, each one call to `applyChartType` ([guide](docs/guide/chart-types.md)).
-- **85 indicators** in a catalogue a UI can be built on, each proven equal to its own function in the tests ([catalogue](docs/guide/indicator-catalogue.md)).
+- **86 indicators** in a catalogue a UI can be built on, each proven equal to its own function in the tests ([catalogue](docs/guide/indicator-catalogue.md)).
 - **53 drawing tools** in 7 groups, with a toolbar, single-key shortcuts, undo and versioned JSON; the default 15 are a 20.7 KB gzip import ([guide](docs/guide/drawing-tools.md)).
 - **120 Hz frame budget, measured:** in 116 scenarios up to 100000 bars, the costliest frame of our code took 5.10 ms at p95 of the 8.33 ms a 120 Hz screen allows; none went over ([how it was measured](docs/PERFORMANCE.md)).
 - **Keyboard and screen-reader inspect mode:** Enter steps through bars, each one announced; it works under a strict `style-src 'self'` policy and with hostile page CSS.
@@ -66,7 +66,7 @@ Real screenshots of the library. The [documentation site](https://mrchartist.git
 |---|---|
 | ![The widget with its indicators dialog open, searchable and grouped by category](docs/screenshots/widget-indicators-dialog.png) | ![A grid of the sixteen chart types, from candles and hollow candles to Renko, Kagi, point and figure and range bars](docs/screenshots/chart-types-dark.png) |
 | **Tooltips, alerts and more** | **Indicator catalogue** |
-| ![The extras on demo charts: a floating tooltip, a watermark, the go-to-latest button, the range switcher, price alerts, compare in percent, bar replay, Bollinger bands and session breaks](docs/screenshots/extras-dark.png) | ![The indicator gallery: a searchable list of all 85 indicators by category, with MACD selected and drawn in its own pane under demo candles, its inputs editable above](docs/screenshots/indicators-gallery-dark.png) |
+| ![The extras on demo charts: a floating tooltip, a watermark, the go-to-latest button, the range switcher, price alerts, compare in percent, bar replay, Bollinger bands and session breaks](docs/screenshots/extras-dark.png) | ![The indicator gallery: a searchable list of all 86 indicators by category, with MACD selected and drawn in its own pane under demo candles, its inputs editable above](docs/screenshots/indicators-gallery-dark.png) |
 | **Every drawing tool** | **Live Bitcoin** |
 | ![Every one of the 53 drawing tools, each drawn on its own small demo chart with its name](docs/screenshots/drawings-all-tools.png) | ![Bitcoin one-minute candles streaming live from Coinbase, with volume, an RSI pane and the drawing rail](docs/screenshots/bitcoin-dark.png) |
 
@@ -253,7 +253,7 @@ Pass a pane index to `addSeries` and RSI gets its own pane, scale and height, sh
 
 ### Indicators
 
-85 indicators in five categories (trend, momentum, volatility, volume and other), from SMA, EMA, VWAP and Bollinger bands to Ichimoku, Supertrend, MACD, RSI and the stochastics, as plain functions that return rows aligned with your bars, and as a catalogue with declared inputs and outputs that a UI can be built on. [Indicators](docs/guide/indicators.md), [the catalogue](docs/guide/indicator-catalogue.md)
+86 indicators in five categories (trend, momentum, volatility, volume and other), from SMA, EMA, VWAP and Bollinger bands to Ichimoku, Supertrend, MACD, RSI and the stochastics, as plain functions that return rows aligned with your bars, and as a catalogue with declared inputs and outputs that a UI can be built on. [Indicators](docs/guide/indicators.md), [the catalogue](docs/guide/indicator-catalogue.md)
 
 ![Candlesticks with a 20-bar moving average and Bollinger bands, an RSI pane and a MACD pane](docs/screenshots/indicators-dark.png)
 
@@ -482,7 +482,7 @@ You load what you need: every part is its own entry. Bundled and minified with e
 | Import or file | What it brings | gzip | brotli |
 |---|---|---|---|
 | `lite-charts` | `createChart`, the six series, price lines, markers, themes, legend, keyboard | 33.6 KB | 29.7 KB |
-| `lite-charts/indicators` | 85 indicators and the catalogue; import one function to keep only it | 21.6 KB | 19.2 KB |
+| `lite-charts/indicators` | 86 indicators and the catalogue; import one function to keep only it | 21.6 KB | 19.2 KB |
 | `lite-charts/drawings` | `createDrawingTools` with the default 15 tools, toolbar, undo, JSON | 20.7 KB | 18.5 KB |
 | `lite-charts/drawings` with `ALL_TOOLS` | All 53 tools in 7 groups | 31.8 KB | 27.5 KB |
 | `lite-charts/live` | `connectLive` and the Coinbase, Binance and Kraken providers | 6.2 KB | 5.6 KB |
@@ -513,7 +513,7 @@ Using only figures each project publishes about itself; every figure, its source
 | Size stated | core 33.6 KB gzip, 29.7 KB brotli (measured) | "35 KB" (compression not stated) | core 141.88 kB brotli |
 | Full workspace | 116.1 KB brotli (terminal build) | not stated | 380.39 kB brotli |
 | Chart types | 16 | candles, line, bars, area, baseline, histogram, plus custom | 13 |
-| Indicators | 85 | not stated | 112 |
+| Indicators | 86 | not stated | 112 |
 | Drawing tools | 53 | not stated | 90 |
 | Order flow, trading tickets | none | not stated | stated |
 | On npm | not yet | not stated on its page | `npm i openalgo-charts` |

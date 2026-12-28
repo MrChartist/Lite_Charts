@@ -23,7 +23,7 @@ const NEEDS_LONGER = new Set(['weeks-high-low', 'opening-range']);
 
 describe('indicator catalog', () => {
   it('is importable on its own and lists every indicator', () => {
-    expect(INDICATORS.length).toBeGreaterThanOrEqual(85);
+    expect(INDICATORS.length).toBeGreaterThanOrEqual(86);
     expect(entry.INDICATORS).toBe(INDICATORS);
     expect(entry.getIndicator).toBe(getIndicator);
     expect(entry.legendLabel).toBe(legendLabel);
@@ -42,7 +42,7 @@ describe('indicator catalog', () => {
       expect(new Set(s.outputs.map(o => o.key)).size, `${s.id} output keys`).toBe(s.outputs.length);
       expect(new Set(s.inputs.map(i => i.key)).size, `${s.id} input keys`).toBe(s.inputs.length);
       expect(s.outputs.filter(o => o.kind === 'band-upper').length, `${s.id} bands`).toBe(s.outputs.filter(o => o.kind === 'band-lower').length);
-      for (const o of s.outputs) expect(['line', 'histogram', 'band-upper', 'band-lower', 'markers']).toContain(o.kind);
+      for (const o of s.outputs) expect(['line', 'histogram', 'band-upper', 'band-lower', 'markers', 'zone']).toContain(o.kind);
       if (!s.overlay) expect(s.outputs.some(o => o.kind === 'line' || o.kind === 'histogram'), s.id).toBe(true);
     }
   });
